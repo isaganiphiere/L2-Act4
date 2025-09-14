@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proposal Submission System</title>
+  <style>
+    .message {
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 4px;
+    }
+    .success { background-color: #d4edda; color: #155724; }
+    .error { background-color: #f8d7da; color: #721c24; }
+    .proposal-list { margin-top: 20px; }
+    .proposal { margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; }
+    .proposal button { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <h2>Freelancer Proposal Submission</h2>
+
+  <div>
+    <h3>Submit Proposal</h3>
+    <input type="text" id="freelancerName" placeholder="Enter your name (Freelancer)">
+    <textarea id="proposalDescription" placeholder="Describe your proposal" rows="4" cols="50"></textarea>
+    <button onclick="submitProposal()">Submit Proposal</button>
+  </div>
+
+  <div id="message"></div>
+
+  <div class="proposal-list" id="proposalList"></div>
+
+  <hr>
+
+  <h2>Client Offer Submission</h2>
+  
+  <div>
+    <input type="hidden" id="clientId" value="1"> 
+    <input type="hidden" id="selectedProposalId">
+    <button id="submitOfferBtn" onclick="submitOffer()" disabled>Submit Offer</button>
+  </div>
+
+  <script>
+    const proposals = [];
+    const submittedOffers = [];
+
+    function submitProposal() {
+      const freelancerName = document.getElementById('freelancerName').value;
+      const proposalDescription = document.getElementById('proposalDescription').value;
+
+      if (!freelancerName || !proposalDescription) {
+        alert("Please fill out all fields.");
+        return;
+      }
+
+      const proposalId = proposals.length + 1; 
+      const newProposal = {
+        id: proposalId,
+        freelancerName: freelancerName,
+        description: proposalDescription
+      };
+
+      proposals.push(newProposal);
+      renderProposals();
+    }
+
+    function renderProposals() {
+      const proposalListDiv = document.getElementById('proposalList');
+      proposalListDiv.innerHTML = '';
+
+      proposals.forEach(proposal => {
+        const proposalDiv = document.createElement('div');
+        proposalDiv.classList.add('proposal');
+        proposalDiv.innerHTML = `
+          <h4>Proposal by ${proposal.freelancerName}</h4>
+          <p>${proposal.description}</p>
+          <button onclick="selectProposal(${proposal.id})">Select This Proposal</button>
+        `;
+        proposalListDiv.appendChild(proposalDiv);
+      });
+    }
+
+    function selectProposal(proposalId) {
+      document.getElementById('selectedProposalId').value = proposalId;
+      document.getElementById('submitOfferBtn').disabled = false;
+      document.getElementById('message').innerHTML = '';
+    }
+
+    function submitOffer() {
+      const clientId = document.getElementById('clientId').value;
+      const proposalId = document.getElementById('selectedProposalId').value;
+
+      const alreadySubmitted = submittedOffers.some(offer =>
+        offer.clientId === clientId && offer.proposalId === proposalId
+      );
+
+      const messageDiv = document.getElementById('message');
+      messageDiv.innerHTML = '';
+
+      if (alreadySubmitted) {
+        messageDiv.innerHTML = '<div class="message error"> You have already submitted an offer for this proposal.</div>';
+      } else {
+        
+        submittedOffers.push({ clientId, proposalId });
+        messageDiv.innerHTML = '<div class="message success"> Offer submitted successfully!</div>';
+      }
+    }
+  </script>
+
+</body>
+</html>

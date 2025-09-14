@@ -1,0 +1,29 @@
+<?php
+
+session_start();
+
+$offers = [
+    ['client_id' => 1, 'proposal_id' => 100],
+    ['client_id' => 2, 'proposal_id' => 101],
+];
+
+$current_client_id = 1;
+$current_proposal_id = 100;
+
+function offerExists($offers, $client_id, $proposal_id) {
+    foreach ($offers as $offer) {
+        if ($offer['client_id'] == $client_id && $offer['proposal_id'] == $proposal_id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+if (offerExists($offers, $current_client_id, $current_proposal_id)) {
+    echo "? Error: You have already submitted an offer to this proposal.";
+} else {
+    $offers[] = ['client_id' => $current_client_id, 'proposal_id' => $current_proposal_id];
+    echo "? Success: Offer submitted successfully.";
+}
+
+?>
